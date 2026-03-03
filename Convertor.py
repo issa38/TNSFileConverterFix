@@ -41,7 +41,24 @@ class PdfToTnsConverter:
 
         return xml_path
 
-    
+    def convertToTns(self):
+        # Step 1: Extract text content from the PDF
+        text = self.extractText()
+
+        # Step 2: Write the extracted text into a temporary XML file
+        xml_path = self.createXmlFile(text)
+        temp_dir = os.path.dirname(xml_path)
+
+        # Step 3: Package the XML file into a ZIP archive saved with the .tns extension.
+        # TNS files used by TI-Nspire calculators are ZIP archives containing document.xml.
+        with zipfile.ZipFile(self.tnsPath, 'w', zipfile.ZIP_DEFLATED) as tnsFile:
+            tnsFile.write(xml_path, arcname="document.xml")
+
+        # Step 4: Remove the temporary XML file and directory
+        os.remove(xml_path)
+        os.rmdir(temp_dir)
+
+
 
 
 class ConverterGUI(QMainWindow):
@@ -100,7 +117,7 @@ class ConverterGUI(QMainWindow):
             event.ignore()
 
     def updateFileNamesLabel(self):
-        fileNames = [filePath.split('/')[-1] for filePath in self.files]
+        fileNames = [os.path.basename(filePath) for filePath in self.files]
         self.fileNamesLabel.setText("\n".join(fileNames))
 
     def convertFiles(self):
